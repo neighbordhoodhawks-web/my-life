@@ -1592,5 +1592,823 @@ function addWeekTask(date){
   renderWeekPlanner();
 }
 </script>
+  <style>
+#life-hub-button {
+  position:fixed;
+  bottom:235px;
+  right:24px;
+  z-index:9997;
+  background:#672837;
+  color:white;
+  border:0;
+  border-radius:25px;
+  padding:12px 20px;
+  cursor:pointer;
+}
+
+#life-hub {
+  display:none;
+  position:fixed;
+  inset:4%;
+  z-index:11000;
+  background:#F4E9DD;
+  color:#2B1B18;
+  padding:25px;
+  border-radius:24px;
+  overflow:auto;
+  box-sizing:border-box;
+  box-shadow:0 0 0 100px #0006;
+}
+
+#life-hub button,
+.life-event button {
+  background:#672837;
+  color:white;
+  border:0;
+  padding:10px 14px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.life-tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:20px 0;
+}
+
+.life-card {
+  background:#FCF8F3;
+  padding:18px;
+  border-radius:18px;
+  margin:12px 0;
+}
+
+.life-form {
+  display:grid;
+  gap:10px;
+}
+
+.life-form input,
+.life-form select,
+.life-form textarea {
+  width:100%;
+  box-sizing:border-box;
+  padding:12px;
+  border:1px solid #e4d2ce;
+  border-radius:10px;
+  background:white;
+  color:#2B1B18;
+}
+
+.life-entry {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  margin:8px 0;
+  border-radius:10px;
+  background:#f4e9dd;
+}
+
+.life-entry span {
+  flex:1;
+  overflow-wrap:anywhere;
+}
+
+.life-school {border-left:5px solid #843e4b;}
+.life-work {border-left:5px solid #B98086;}
+.life-personal {border-left:5px solid #9b896e;}
+.life-health {border-left:5px solid #829681;}
+.life-business {border-left:5px solid #a48aaf;}
+
+.life-progress {
+  background:#e4d2ce;
+  height:12px;
+  border-radius:12px;
+  overflow:hidden;
+  margin:10px 0;
+}
+
+.life-progress div {
+  height:100%;
+  background:#843e4b;
+  transition:width .3s;
+}
+
+#life-status {
+  font-size:13px;
+  color:#672837;
+}
+</style>
+
+<button id="life-hub-button"
+ onclick="openLifeHub()">
+ MY LIFE Tools ♡
+</button>
+
+<div id="life-hub">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div>
+      <small>YOUR PERSONAL SPACE</small>
+      <h2 id="life-title">Make it yours. ♡</h2>
+    </div>
+    <button onclick="closeLifeHub()">✕</button>
+  </div>
+
+  <div class="life-tabs">
+    <button onclick="openLifeSection('week')">Week</button>
+    <button onclick="openLifeSection('habits')">Habits</button>
+    <button onclick="openLifeSection('money')">Money</button>
+    <button onclick="openLifeSection('school')">School & work</button>
+    <button onclick="openLifeSection('business')">Business</button>
+    <button onclick="openLifeSection('zen')">Zen den</button>
+    <button onclick="openLifeSection('settings')">Settings</button>
+  </div>
+
+  <p id="life-status"></p>
+  <div id="life-content"></div>
+</div>
+
+<script>
+let lifeSection = "week";
+
+const lifeCategories = [
+  "School","Work","Personal","Health","Business"
+];
+
+function lifeRead(key,fallback) {
+  try {
+    return JSON.parse(
+      localStorage.getItem("lifePlus-"+key)
+    ) ?? fallback;
+  } catch(e) {
+    return fallback;
+  }
+}
+
+function lifeWrite(key,value) {
+  try {
+    localStorage.setItem(
+      "lifePlus-"+key,
+      JSON.stringify(value)
+    );
+    document.getElementById("life-status").textContent =
+      "Saved on this device ♡";
+  } catch(e) {
+    document.getElementById("life-status").textContent =
+      "Couldn't save. Check browser storage.";
+  }
+}
+
+function lifeEl(tag,text) {
+  const element=document.createElement(tag);
+  if(text!==undefined) element.textContent=text;
+  return element;
+}
+
+function lifeButton(text,action) {
+  const button=lifeEl("button",text);
+  button.type="button";
+  button.onclick=action;
+  return button;
+}
+
+function lifeField(type,placeholder,value="") {
+  const input=document.createElement(
+    type==="textarea"?"textarea":"input"
+  );
+
+  if(type!=="textarea") input.type=type;
+  input.placeholder=placeholder;
+  input.value=value;
+  input.setAttribute("aria-label",placeholder);
+  return input;
+}
+
+function lifeSelect(values,selected) {
+  const select=lifeEl("select");
+
+  values.forEach(value=>{
+    const option=lifeEl("option",value);
+    option.value=value;
+    select.append(option);
+  });
+
+  select.value=selected || values[0];
+  return select;
+}
+
+function lifeCard(title) {
+  const card=lifeEl("div");
+  card.className="life-card";
+  card.append(lifeEl("h3",title));
+  document.getElementById("life-content").append(card);
+  return card;
+}
+
+function lifeForm(card,fields,onSave) {
+  const form=lifeEl("form");
+  form.className="life-form";
+
+  fields.forEach(field=>form.append(field));
+
+  const save=lifeEl("button","Save ♡");
+  save.type="submit";
+  form.append(save);
+
+  form.onsubmit=event=>{
+    event.preventDefault();
+    onSave();
+  };
+
+  card.append(form);
+  return form;
+}
+
+function lifeList(card,items,onEdit,onDelete,onCheck) {
+  if(!items.length){
+    card.append(lifeEl("p","Nothing here yet. ♡"));
+  }
+
+  items.forEach((item,index)=>{
+    const row=lifeEl("div");
+    row.className="life-entry";
+
+    if(item.category){
+      row.classList.add(
+        "life-"+item.category.toLowerCase()
+      );
+    }
+
+    if(onCheck){
+      const check=lifeField("checkbox","Complete");
+      check.checked=!!item.done;
+      check.onchange=()=>onCheck(index,check.checked);
+      row.append(check);
+    }
+
+    const label=lifeEl("span",item.label);
+
+    if(item.done){
+      label.style.textDecoration="line-through";
+      label.style.opacity=".6";
+    }
+
+    row.append(label);
+
+    if(onEdit){
+      row.append(lifeButton("Edit",()=>onEdit(index)));
+    }
+
+    row.append(lifeButton("×",()=>onDelete(index)));
+    card.append(row);
+  });
+}
+
+function openLifeHub() {
+  document.getElementById("life-hub").style.display="block";
+  openLifeSection(lifeSection);
+}
+
+function closeLifeHub() {
+  document.getElementById("life-hub").style.display="none";
+}
+
+function openLifeSection(section) {
+  lifeSection=section;
+
+  const titles={
+    week:"A week well lived. ♡",
+    habits:"Little things add up. ♡",
+    money:"Building your future. ♡",
+    school:"School & work. ♡",
+    business:"Bedazzle Bar. ♡",
+    zen:"A little space for you. ♡",
+    settings:"Make it yours. ♡"
+  };
+
+  document.getElementById("life-title").textContent=
+    titles[section];
+
+  document.getElementById("life-content").innerHTML="";
+  document.getElementById("life-status").textContent="";
+
+  if(section==="week"){
+    closeLifeHub();
+    openWeeklyPlanner();
+  }
+
+  if(section==="habits") renderLifeHabits();
+  if(section==="money") renderLifeMoney();
+  if(section==="school") renderLifeSchool();
+  if(section==="business") renderLifeBusiness();
+  if(section==="zen") renderLifeZen();
+  if(section==="settings") renderLifeSettings();
+}
+
+/* UPGRADED WEEKLY PLANNER */
+
+function renderWeekPlanner() {
+  const container=document.getElementById("week-days");
+  container.innerHTML="";
+
+  const end=new Date(weekStart);
+  end.setDate(end.getDate()+6);
+
+  document.getElementById("week-range").textContent=
+    weekStart.toLocaleDateString("en-US",{
+      month:"short",day:"numeric"
+    })+" – "+
+    end.toLocaleDateString("en-US",{
+      month:"short",day:"numeric",year:"numeric"
+    });
+
+  for(let i=0;i<7;i++){
+    const date=new Date(weekStart);
+    date.setDate(date.getDate()+i);
+
+    const key=weekDateKey(date);
+    const card=lifeEl("div");
+    card.className="week-day";
+
+    const header=lifeEl("div");
+    header.className="week-day-header";
+
+    header.append(
+      lifeEl("h3",date.toLocaleDateString("en-US",{
+        weekday:"long",month:"short",day:"numeric"
+      })),
+      lifeButton("+ Add",()=>editLifeEvent(key))
+    );
+
+    card.append(header);
+
+    const tasks=readWeekTasks(key);
+
+    const sorted=tasks.map((task,index)=>({
+      ...task,
+      originalIndex:index
+    })).sort((a,b)=>
+      (a.time||"99:99").localeCompare(b.time||"99:99")
+    );
+
+    if(!sorted.length){
+      card.append(lifeEl("p","No plans yet. ♡"));
+    }
+
+    sorted.forEach(task=>{
+      const row=lifeEl("div");
+      row.className="life-entry life-event life-"+
+        (task.category||"Personal").toLowerCase();
+
+      const check=lifeField("checkbox","Complete");
+      check.checked=!!task.done;
+
+      check.onchange=()=>{
+        tasks[task.originalIndex].done=check.checked;
+        saveWeekTasks(key,tasks);
+        renderWeekPlanner();
+      };
+
+      const label=lifeEl("span");
+      const name=lifeEl("strong",task.name);
+
+      const time=task.time
+        ? new Date("2000-01-01T"+task.time)
+          .toLocaleTimeString("en-US",{
+            hour:"numeric",minute:"2-digit"
+          })
+        : "Any time";
+
+      label.append(
+        name,
+        lifeEl("small"," — "+time+" · "+
+          (task.category||"Personal"))
+      );
+
+      if(task.done){
+        label.style.textDecoration="line-through";
+        label.style.opacity=".5";
+      }
+
+      row.append(
+        check,
+        label,
+        lifeButton("Edit",()=>
+          editLifeEvent(key,task.originalIndex)
+        ),
+        lifeButton("×",()=>{
+          tasks.splice(task.originalIndex,1);
+          saveWeekTasks(key,tasks);
+          renderWeekPlanner();
+        })
+      );
+
+      card.append(row);
+    });
+
+    container.append(card);
+  }
+}
+
+function editLifeEvent(date,index) {
+  const tasks=readWeekTasks(date);
+  const existing=index===undefined
+    ? {}
+    : tasks[index];
+
+  const editor=lifeEl("div");
+  editor.className="life-card";
+
+  editor.append(lifeEl("h3",
+    existing.name?"Edit event":"Add an event"
+  ));
+
+  const name=lifeField(
+    "text","Event name",existing.name||""
+  );
+
+  name.required=true;
+
+  const time=lifeField(
+    "time","Time",existing.time||""
+  );
+
+  const category=lifeSelect(
+    lifeCategories,
+    existing.category||"Personal"
+  );
+
+  lifeForm(editor,[name,time,category],()=>{
+    const updated={
+      ...existing,
+      name:name.value.trim(),
+      time:time.value,
+      category:category.value,
+      done:!!existing.done
+    };
+
+    if(!updated.name) return;
+
+    if(index===undefined){
+      tasks.push(updated);
+    } else {
+      tasks[index]=updated;
+    }
+
+    saveWeekTasks(date,tasks);
+    editor.remove();
+    renderWeekPlanner();
+  });
+
+  editor.append(lifeButton("Cancel",()=>{
+    editor.remove();
+  }));
+
+  document.getElementById("weekly-popup").prepend(editor);
+  editor.scrollIntoView({behavior:"smooth"});
+}
+
+/* DAILY HABITS */
+
+function lifeToday(){
+  return weekDateKey(new Date());
+}
+
+function renderLifeHabits(){
+  const habits=lifeRead("habits",[]);
+  const history=lifeRead("habitHistory",{});
+  const today=lifeToday();
+
+  if(!history[today]) history[today]={};
+
+  const card=lifeCard("Today's habits");
+
+  const completed=habits.filter(
+    h=>history[today][h.id]
+  ).length;
+
+  const percent=habits.length
+    ? Math.round(completed/habits.length*100)
+    : 0;
+
+  card.append(lifeEl("h2",percent+"% complete"));
+
+  const progress=lifeEl("div");
+  progress.className="life-progress";
+
+  const fill=lifeEl("div");
+  fill.style.width=percent+"%";
+  progress.append(fill);
+  card.append(progress);
+
+  const name=lifeField("text","New habit");
+  name.required=true;
+
+  lifeForm(card,[name],()=>{
+    if(!name.value.trim()) return;
+
+    habits.push({
+      id:Date.now().toString(),
+      name:name.value.trim()
+    });
+
+    lifeWrite("habits",habits);
+    openLifeSection("habits");
+  });
+
+  const rows=habits.map(h=>({
+    label:h.name,
+    done:!!history[today][h.id]
+  }));
+
+  lifeList(card,rows,(index)=>{
+    const updated=prompt(
+      "Edit habit",
+      habits[index].name
+    );
+
+    if(updated && updated.trim()){
+      habits[index].name=updated.trim();
+      lifeWrite("habits",habits);
+      openLifeSection("habits");
+    }
+  },(index)=>{
+    if(!confirm("Delete this habit?")) return;
+    habits.splice(index,1);
+    lifeWrite("habits",habits);
+    openLifeSection("habits");
+  },(index,checked)=>{
+    history[today][habits[index].id]=checked;
+    lifeWrite("habitHistory",history);
+    openLifeSection("habits");
+  });
+
+  const past=lifeCard("Habit history");
+  Object.keys(history).sort().reverse().forEach(date=>{
+    const count=habits.filter(
+      h=>history[date][h.id]
+    ).length;
+
+    past.append(lifeEl("p",
+      date+" — "+count+" / "+habits.length
+    ));
+  });
+}
+
+/* SAVINGS, INCOME & EXPENSES */
+
+function renderLifeMoney(){
+  const goal=lifeRead("moneyGoal",{
+    name:"Savings goal",
+    target:0
+  });
+
+  const transactions=lifeRead("transactions",[]);
+
+  const card=lifeCard("Savings goal");
+
+  const name=lifeField("text","Goal name",goal.name);
+  const target=lifeField("number","Target amount",goal.target);
+  target.min="0";
+  target.step=".01";
+
+  const balance=transactions.reduce((sum,t)=>
+    sum+(t.type==="Income"?t.amount:-t.amount),0
+  );
+
+  card.append(lifeEl("h2","$"+balance.toFixed(2)));
+
+  const percent=goal.target>0
+    ? Math.max(0,Math.min(100,
+      Math.round(balance/goal.target*100)))
+    : 0;
+
+  const bar=lifeEl("div");
+  bar.className="life-progress";
+  const fill=lifeEl("div");
+  fill.style.width=percent+"%";
+  bar.append(fill);
+  card.append(bar);
+
+  card.append(lifeEl("p",percent+"% of your goal"));
+
+  lifeForm(card,[name,target],()=>{
+    lifeWrite("moneyGoal",{
+      name:name.value.trim()||"Savings goal",
+      target:Number(target.value)||0
+    });
+
+    openLifeSection("money");
+  });
+
+  const entry=lifeCard("Add money activity");
+
+  const description=lifeField("text","Description");
+  description.required=true;
+
+  const amount=lifeField("number","Amount");
+  amount.min="0.01";
+  amount.step=".01";
+  amount.required=true;
+
+  const type=lifeSelect(["Income","Expense"]);
+
+  lifeForm(entry,[description,amount,type],()=>{
+    if(!description.value.trim() || Number(amount.value)<=0){
+      return;
+    }
+
+    transactions.push({
+      description:description.value.trim(),
+      amount:Number(amount.value),
+      type:type.value
+    });
+
+    lifeWrite("transactions",transactions);
+    openLifeSection("money");
+  });
+
+  const list=lifeCard("Transaction history");
+
+  lifeList(list,transactions.map(t=>({
+    label:t.description+" · "+
+      (t.type==="Income"?"+":"−")+
+      "$"+t.amount.toFixed(2)
+  })),null,index=>{
+    if(!confirm("Delete this transaction?")) return;
+    transactions.splice(index,1);
+    lifeWrite("transactions",transactions);
+    openLifeSection("money");
+  });
+}
+
+/* SCHOOL, WORK & BUSINESS */
+
+function renderLifeTaskBoard(key,title,types){
+  const tasks=lifeRead(key,[]);
+  const card=lifeCard(title);
+
+  const name=lifeField("text","Task or project");
+  name.required=true;
+
+  const date=lifeField("date","Due date");
+  const category=lifeSelect(types);
+
+  lifeForm(card,[name,date,category],()=>{
+    if(!name.value.trim()) return;
+
+    tasks.push({
+      name:name.value.trim(),
+      date:date.value,
+      category:category.value,
+      done:false
+    });
+
+    lifeWrite(key,tasks);
+    openLifeSection(key==="schoolTasks"
+      ?"school":"business");
+  });
+
+  const rows=tasks.map(t=>({
+    label:t.name+" · "+t.category+
+      (t.date?" · "+t.date:""),
+    done:t.done
+  }));
+
+  lifeList(card,rows,index=>{
+    const updated=prompt("Edit task",tasks[index].name);
+
+    if(updated && updated.trim()){
+      tasks[index].name=updated.trim();
+      lifeWrite(key,tasks);
+      openLifeSection(
+        key==="schoolTasks"?"school":"business"
+      );
+    }
+  },index=>{
+    if(!confirm("Delete this task?")) return;
+
+    tasks.splice(index,1);
+    lifeWrite(key,tasks);
+    openLifeSection(
+      key==="schoolTasks"?"school":"business"
+    );
+  },(index,checked)=>{
+    tasks[index].done=checked;
+    lifeWrite(key,tasks);
+    openLifeSection(
+      key==="schoolTasks"?"school":"business"
+    );
+  });
+}
+
+function renderLifeSchool(){
+  renderLifeTaskBoard(
+    "schoolTasks",
+    "Assignments & shifts",
+    ["Assignment","Exam","Work shift","Deadline","Other"]
+  );
+}
+
+function renderLifeBusiness(){
+  renderLifeTaskBoard(
+    "businessTasks",
+    "Orders, projects & ideas",
+    ["Order","Supplies","Website","Marketing","Idea"]
+  );
+}
+
+/* ZEN DEN */
+
+function renderLifeZen(){
+  const entries=lifeRead("journal",[]);
+  const card=lifeCard("Daily reflection");
+
+  const title=lifeField("text","Entry title");
+  const writing=lifeField(
+    "textarea","What's on your mind?"
+  );
+
+  writing.rows=6;
+
+  lifeForm(card,[title,writing],()=>{
+    if(!title.value.trim()&&!writing.value.trim()){
+      return;
+    }
+
+    entries.unshift({
+      title:title.value.trim()||"Reflection",
+      writing:writing.value.trim(),
+      date:lifeToday()
+    });
+
+    lifeWrite("journal",entries);
+    openLifeSection("zen");
+  });
+
+  entries.forEach((entry,index)=>{
+    const journal=lifeCard(entry.title+" · "+entry.date);
+
+    const text=lifeEl("p",entry.writing);
+    text.style.whiteSpace="pre-wrap";
+    journal.append(text);
+
+    journal.append(lifeButton("Edit",()=>{
+      const updated=prompt(
+        "Edit reflection",
+        entries[index].writing
+      );
+
+      if(updated!==null){
+        entries[index].writing=updated;
+        lifeWrite("journal",entries);
+        openLifeSection("zen");
+      }
+    }));
+
+    journal.append(lifeButton("Delete",()=>{
+      if(!confirm("Delete this entry?")) return;
+      entries.splice(index,1);
+      lifeWrite("journal",entries);
+      openLifeSection("zen");
+    }));
+  });
+}
+
+/* CUSTOM SETTINGS */
+
+function renderLifeSettings(){
+  const card=lifeCard("Appearance");
+
+  card.append(lifeEl("p","Choose your color theme:"));
+
+  [
+    ["Espresso cherry","espresso"],
+    ["Strawberry cream","strawberry"],
+    ["Old money","oldmoney"],
+    ["Cozy mocha","mocha"]
+  ].forEach(([label,value])=>{
+    card.append(lifeButton(label,()=>{
+      if(typeof chooseMyTheme==="function"){
+        chooseMyTheme(value);
+      }
+      openLifeHub();
+      openLifeSection("settings");
+    }));
+  });
+
+  card.append(lifeEl("p",
+    "Your existing Customize, Layout and Personalize buttons still control your dashboard."
+  ));
+
+  const info=lifeCard("Your planner");
+
+  info.append(lifeEl("p",
+    "Changes save locally in this browser. They aren't automatically synced across devices."
+  ));
+}
+</script>
 </body>
 </html>
