@@ -3,255 +3,343 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>my life.</title>
+<title>My Life</title>
 
 <style>
-*{box-sizing:border-box}
+* { box-sizing: border-box; }
 
-body{
- margin:0;
- background:#241915;
- color:#faf5eb;
- font-family:Arial,sans-serif;
+body {
+  margin: 0;
+  background: #f8f1eb;
+  color: #432d2b;
+  font-family: Georgia, serif;
 }
 
-aside{
- padding:24px;
- background:#482323;
+.sidebar {
+  width: 240px;
+  height: 100vh;
+  position: fixed;
+  background: #452b2a;
+  color: #fff1e8;
+  padding: 25px;
 }
 
-h1,h2{
- font-family:Georgia,serif;
+.logo { font-size: 32px; }
+
+.subtitle {
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 35px;
 }
 
-nav{
- display:flex;
- flex-wrap:wrap;
- gap:8px;
- margin-top:20px;
+nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: #fff1e8;
+  padding: 13px 0;
+  cursor: pointer;
+  font-size: 15px;
 }
 
-button{
- background:#aa696e;
- color:white;
- border:none;
- padding:12px;
- border-radius:10px;
- cursor:pointer;
+nav button:hover { color: #e5a3a7; }
+
+main {
+  margin-left: 240px;
+  padding: 45px;
+  max-width: 1100px;
 }
 
-button:hover{
- background:#bd8588;
+h2 { font-size: 38px; }
+
+.card {
+  background: #fffaf7;
+  border: 1px solid #ead9d4;
+  border-radius: 18px;
+  padding: 24px;
+  margin: 15px 0;
 }
 
-main{
- padding:30px;
- max-width:1000px;
- margin:auto;
+input, textarea, button {
+  font-family: inherit;
 }
 
-section{
- background:#482323;
- padding:24px;
- border-radius:18px;
- margin:16px 0;
+input, textarea {
+  border: 1px solid #ddc7c3;
+  border-radius: 10px;
+  padding: 12px;
+  background: white;
+  width: 100%;
 }
 
-textarea{
- width:100%;
- min-height:120px;
- background:#241915;
- color:white;
- border:1px solid #aa696e;
- border-radius:10px;
- padding:12px;
- font-size:16px;
+textarea {
+  min-height: 130px;
+  resize: vertical;
 }
 
-small{
- color:#e4d4c0;
+.action {
+  background: #843e4b;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
- gap:16px;
+.action:hover { background: #642d38; }
+
+.entry, .habit {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0;
 }
 
-.grid section{
- margin:0;
+.habit input {
+  width: 20px;
+  height: 20px;
+  accent-color: #843e4b;
+}
+
+.habit span { flex: 1; }
+
+.delete {
+  border: none;
+  background: transparent;
+  color: #843e4b;
+  cursor: pointer;
+  font-size: 24px;
+}
+
+.progress {
+  color: #a16d72;
+  font-size: 14px;
+}
+
+@media(max-width:700px) {
+  .sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+
+  main {
+    margin: 0;
+    padding: 22px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<aside>
-<h1>my life.</h1>
-<small>YOUR PERSONAL SPACE</small>
-<nav id="nav"></nav>
-</aside>
+<div class="sidebar">
+  <div class="logo">my life.</div>
+  <div class="subtitle">YOUR PERSONAL SPACE</div>
+  <nav id="navigation"></nav>
+</div>
 
-<main id="content">
-<h1>Welcome to my life.</h1>
-<p>Romanticize the little things.
-Build the big things.</p>
-</main>
+<main id="content"></main>
 
 <script>
-
-const pages=[
-"Home",
-"Weekly planner",
-"Habits",
-"Goals & money",
-"School & work",
-"Business",
-"Zen den",
-"Settings"
+const pages = [
+  "Home",
+  "Weekly planner",
+  "Habits",
+  "Goals & money",
+  "School & work",
+  "Business",
+  "Zen den",
+  "Settings"
 ];
 
-let data={};
+let habits = JSON.parse(
+  localStorage.getItem("customHabits") || "[]"
+);
 
-try{
- data=JSON.parse(
- localStorage.getItem("mylife-v3")||"{}"
- );
-}catch(e){}
-
-function save(){
- try{
- localStorage.setItem(
- "mylife-v3",
- JSON.stringify(data)
- );
- }catch(e){}
+function saveHabits() {
+  localStorage.setItem(
+    "customHabits",
+    JSON.stringify(habits)
+  );
 }
 
-function note(key){
- const box=document.createElement("textarea");
- box.placeholder="Write here...";
- box.value=data[key]||"";
- box.addEventListener("input",()=>{
- data[key]=box.value;
- save();
- });
- return box;
+function noteCard(key, title) {
+  return `
+    <div class="card">
+      <h3>${title}</h3>
+      <textarea
+        data-note="${key}"
+        placeholder="Write here..."
+      ></textarea>
+    </div>
+  `;
 }
 
-function card(title,key){
- const section=document.createElement("section");
- const heading=document.createElement("h2");
- heading.textContent=title;
- section.append(heading,note(key));
- return section;
+function loadNotes() {
+  document.querySelectorAll("[data-note]")
+    .forEach(box => {
+      let key = "planner-" + box.dataset.note;
+
+      box.value = localStorage.getItem(key) || "";
+
+      box.addEventListener("input", () => {
+        localStorage.setItem(key, box.value);
+      });
+    });
 }
 
-function render(page){
+function renderHabits() {
+  let list = document.getElementById("habitList");
 
- const content=document.getElementById("content");
- content.replaceChildren();
+  if (!list) return;
 
- const date=document.createElement("small");
- date.textContent=new Date().toDateString();
+  list.innerHTML = "";
 
- const heading=document.createElement("h1");
- heading.textContent=page==="Home"
- ? "Make today yours."
- : page;
+  habits.forEach((habit, index) => {
+    let row = document.createElement("div");
+    row.className = "habit";
 
- content.append(date,heading);
+    let check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = habit.done;
 
- const grid=document.createElement("div");
- grid.className="grid";
+    check.onchange = () => {
+      habit.done = check.checked;
+      saveHabits();
+      updateProgress();
+    };
 
- if(page==="Home"){
+    let name = document.createElement("span");
+    name.textContent = habit.name;
 
- const welcome=document.createElement("section");
- const title=document.createElement("h1");
- title.textContent="Good morning. ♡";
- const text=document.createElement("p");
- text.textContent="Romanticize the little things. Build the big things.";
- welcome.append(title,text);
- content.append(welcome);
+    let remove = document.createElement("button");
+    remove.className = "delete";
+    remove.textContent = "×";
 
- grid.append(
- card("Today's focus","focus"),
- card("A little brain dump","brain"),
- card("Little reminders","reminders"),
- card("My goals","goals")
- );
+    remove.onclick = () => {
+      habits.splice(index, 1);
+      saveHabits();
+      renderHabits();
+    };
 
- }else if(page==="Weekly planner"){
+    row.append(check, name, remove);
+    list.appendChild(row);
+  });
 
- ["Monday","Tuesday","Wednesday",
- "Thursday","Friday","Saturday",
- "Sunday"].forEach(day=>{
- grid.append(card(day,day));
- });
-
- }else if(page==="Habits"){
-
- const section=document.createElement("section");
- const title=document.createElement("h2");
- title.textContent="Daily habits";
- section.append(title);
-
- ["Morning routine","Drink water",
- "Move my body","Night routine"]
- .forEach(habit=>{
- const label=document.createElement("label");
- label.style.display="block";
- label.style.margin="16px 0";
-
- const check=document.createElement("input");
- check.type="checkbox";
- check.checked=!!data[habit];
-
- check.onchange=()=>{
- data[habit]=check.checked;
- save();
- };
-
- label.append(check," "+habit);
- section.append(label);
- });
-
- grid.append(section);
-
- }else if(page==="Settings"){
-
- const section=document.createElement("section");
- const title=document.createElement("h2");
- title.textContent="Make it yours.";
- const text=document.createElement("p");
- text.textContent="Espresso, cherry, cream and dusty rose.";
- section.append(title,text);
- grid.append(section);
-
- }else{
-
- grid.append(
- card("My notes",page),
- card("My priorities",page+" priorities")
- );
-
- }
-
- content.append(grid);
+  updateProgress();
 }
 
-const nav=document.getElementById("nav");
+function updateProgress() {
+  let completed = habits.filter(h => h.done).length;
 
-pages.forEach(page=>{
- const button=document.createElement("button");
- button.textContent=page;
- button.onclick=()=>render(page);
- nav.append(button);
+  document.getElementById("progress").textContent =
+    completed + " of " + habits.length + " completed";
+}
+
+function addHabit() {
+  let input = document.getElementById("habitInput");
+
+  if (!input.value.trim()) return;
+
+  habits.push({
+    name: input.value.trim(),
+    done: false
+  });
+
+  input.value = "";
+
+  saveHabits();
+  renderHabits();
+}
+
+function showPage(page) {
+  let html = `<h2>${page}</h2>`;
+
+  if (page === "Home") {
+    html += `
+      <p>Make space for the life you're building.</p>
+    `;
+
+    html += noteCard("home", "Today's priorities");
+  }
+
+  else if (page === "Weekly planner") {
+    let days = [
+      "Monday", "Tuesday", "Wednesday",
+      "Thursday", "Friday", "Saturday", "Sunday"
+    ];
+
+    days.forEach(day => {
+      html += noteCard(day, day);
+    });
+  }
+
+  else if (page === "Habits") {
+    html += `
+      <div class="card">
+        <h3>Your habits</h3>
+
+        <p class="progress" id="progress"></p>
+
+        <div class="entry">
+          <input
+            id="habitInput"
+            placeholder="Type your habit..."
+          >
+
+          <button
+            class="action"
+            onclick="addHabit()"
+          >
+            + Add habit
+          </button>
+        </div>
+
+        <div id="habitList"></div>
+      </div>
+    `;
+  }
+
+  else if (page === "Goals & money") {
+    html += noteCard("money", "Notes");
+    html += noteCard("priorities", "Priorities");
+  }
+
+  else if (page === "Settings") {
+    html += `
+      <div class="card">
+        Espresso, cherry, cream and dusty rose.
+      </div>
+    `;
+  }
+
+  else {
+    html += noteCard(page, "Notes");
+  }
+
+  document.getElementById("content").innerHTML = html;
+
+  loadNotes();
+
+  if (page === "Habits") {
+    renderHabits();
+  }
+}
+
+pages.forEach(page => {
+  let button = document.createElement("button");
+
+  button.textContent = page;
+  button.onclick = () => showPage(page);
+
+  document.getElementById("navigation").appendChild(button);
 });
 
-render("Home");
-
+showPage("Home");
 </script>
 
 </body>
