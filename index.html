@@ -464,7 +464,178 @@ pages.forEach(page => {
 
   document.getElementById("navigation").appendChild(button);
 });
+let calendarDate = new Date();
 
+function setupDashboard() {
+  let now = new Date();
+  let hour = now.getHours();
+
+  let greeting = hour < 12
+    ? "Good morning."
+    : hour < 18
+    ? "Good afternoon."
+    : "Good evening.";
+
+  document.getElementById("homeGreeting").textContent =
+    greeting + " ♡";
+
+  document.getElementById("homeDate").textContent =
+    now.toLocaleDateString("en-US", {
+      weekday:"long",
+      month:"long",
+      day:"numeric"
+    });
+
+  renderCalendar();
+  renderPriorities();
+
+  let completed = habits.filter(h => h.done).length;
+
+  document.getElementById("homeHabits").textContent =
+    completed + " / " + habits.length;
+
+  let percent = habits.length
+    ? Math.round(completed / habits.length * 100)
+    : 0;
+
+  document.getElementById("homeHabitPercent").textContent =
+    percent + "% completed";
+
+  let photo = localStorage.getItem("homePhoto");
+
+  if (photo) {
+    let img = document.getElementById("homePhoto");
+    img.src = photo;
+    img.style.display = "block";
+  }
+}
+
+function renderCalendar() {
+  let year = calendarDate.getFullYear();
+  let month = calendarDate.getMonth();
+
+  document.getElementById("monthTitle").textContent =
+    calendarDate.toLocaleDateString("en-US", {
+      month:"long",
+      year:"numeric"
+    });
+
+  let grid = document.getElementById("calendar");
+  grid.innerHTML = "";
+
+  ["S","M","T","W","T","F","S"].forEach(day => {
+    let el = document.createElement("b");
+    el.textContent = day;
+    grid.append(el);
+  });
+
+  let first = new Date(year,month,1).getDay();
+  let days = new Date(year,month+1,0).getDate();
+
+  for(let i=0;i<first;i++){
+    grid.append(document.createElement("span"));
+  }
+
+  for(let day=1;day<=days;day++){
+    let el = document.createElement("span");
+    el.textContent = day;
+
+    let today = new Date();
+
+    if(day===today.getDate() &&
+       month===today.getMonth() &&
+       year===today.getFullYear()){
+      el.className="today";
+    }
+
+    grid.append(el);
+  }
+}
+
+function changeMonth(amount) {
+  calendarDate.setMonth(calendarDate.getMonth()+amount);
+  renderCalendar();
+}
+
+function getPriorities() {
+  return JSON.parse(
+    localStorage.getItem("homePriorities") || "[]"
+  );
+}
+
+function renderPriorities() {
+  let list = document.getElementById("priorityList");
+  list.innerHTML = "";
+
+  let tasks = getPriorities();
+
+  tasks.forEach((task,index) => {
+    let row = document.createElement("div");
+    row.className = "priority-row";
+
+    let check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = task.done;
+
+    check.onchange = () => {
+      tasks[index].done = check.checked;
+      localStorage.setItem("homePriorities",JSON.stringify(tasks));
+    };
+
+    let name = document.createElement("span");
+    name.textContent = task.name;
+
+    let remove = document.createElement("button");
+    remove.textContent = "×";
+
+    remove.onclick = () => {
+      tasks.splice(index,1);
+      localStorage.setItem("homePriorities",JSON.stringify(tasks));
+      renderPriorities();
+    };
+
+    row.append(check,name,remove);
+    list.append(row);
+  });
+}
+
+function addPriority() {
+  let input = document.getElementById("priorityInput");
+  if(!input.value.trim()) return;
+
+  let tasks = getPriorities();
+
+  tasks.push({
+    name:input.value.trim(),
+    done:false
+  });
+
+  localStorage.setItem("homePriorities",JSON.stringify(tasks));
+
+  input.value="";
+  renderPriorities();
+}
+
+function saveHomePhoto(input) {
+  let file = input.files[0];
+  if(!file) return;
+
+  let reader = new FileReader();
+
+  reader.onload = () => {
+    let img = document.getElementById("homePhoto");
+    img.src = reader.result;
+    img.style.display = "block";
+
+    try {
+      localStorage.setItem("homePhoto",reader.result);
+    } catch(e) {
+      alert("Choose a smaller picture to save it.");
+    }
+  };
+
+  reader.readAsDataURL(file);
+}
 showPage("Home");
 </script>
 
