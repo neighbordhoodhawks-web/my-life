@@ -3185,5 +3185,437 @@ html {
   color: #482b27;
 }
 </style>
+  <style id="luxury-lifestyle-upgrade">
+
+/* ======================================
+   MY LIFE. — LUXURY EDITORIAL EDITION
+   ====================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+  --lux-bg: #f8f4ee;
+  --lux-paper: #fffdf9;
+  --lux-sidebar: #efe6db;
+  --lux-espresso: #402a24;
+  --lux-cherry: #762b3b;
+  --lux-muted: #927e73;
+  --lux-border: #e9ded3;
+  --lux-blush: #f1e0df;
+  --lux-green: #dce4d7;
+  --lux-shadow: 0 8px 30px rgba(65,40,30,.06);
+  --lux-radius: 22px;
+}
+
+/* Main application */
+body {
+  background: var(--lux-bg);
+  color: var(--lux-espresso);
+  font-family: 'DM Sans', sans-serif;
+  letter-spacing: -.15px;
+}
+
+button, input, textarea, select {
+  font-family: 'DM Sans', sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  letter-spacing: -.8px;
+  color: var(--lux-espresso);
+}
+
+h1 {
+  font-size: clamp(32px, 4vw, 50px);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: clamp(23px, 3vw, 32px);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 20px;
+}
+
+/* Sidebar */
+#navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+#navigation button {
+  border: 0;
+  border-radius: 13px;
+  padding: 13px 15px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lux-espresso);
+  background: transparent;
+  transition: background .2s ease,
+              transform .2s ease,
+              color .2s ease;
+}
+
+#navigation button:hover {
+  background: rgba(118,43,59,.09);
+  transform: translateX(4px);
+}
+
+#navigation button.active {
+  background: var(--lux-cherry);
+  color: white;
+  box-shadow: 0 5px 15px rgba(118,43,59,.17);
+}
+
+/* Main content */
+#content {
+  padding: clamp(20px, 4vw, 45px);
+}
+
+/* Cards throughout the existing planner */
+#content .card,
+#content .panel,
+#content .widget,
+#life-hub .card,
+#life-hub .panel,
+#life-hub .widget,
+#life-hub section {
+  border: 1px solid var(--lux-border);
+  border-radius: var(--lux-radius);
+  background: var(--lux-paper);
+  box-shadow: var(--lux-shadow);
+  padding: 22px;
+  transition: box-shadow .25s ease,
+              transform .25s ease;
+}
+
+/* Only actual planner cards lift */
+#content .card:hover,
+#life-hub .card:hover {
+  box-shadow: 0 12px 32px rgba(65,40,30,.10);
+}
+
+/* Buttons */
+#content button,
+#life-hub button {
+  border-radius: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .18s ease,
+              box-shadow .18s ease,
+              background .18s ease;
+}
+
+#content button:hover,
+#life-hub button:hover {
+  transform: translateY(-2px);
+}
+
+#content button:active,
+#life-hub button:active {
+  transform: scale(.97);
+}
+
+/* Form fields */
+#content input,
+#content textarea,
+#content select,
+#life-hub input,
+#life-hub textarea,
+#life-hub select {
+  box-sizing: border-box;
+  background: #fcf8f3;
+  color: var(--lux-espresso);
+  border: 1px solid var(--lux-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  outline: none;
+  font-size: 14px;
+}
+
+#content input:focus,
+#content textarea:focus,
+#content select:focus,
+#life-hub input:focus,
+#life-hub textarea:focus,
+#life-hub select:focus {
+  border-color: var(--lux-cherry);
+  box-shadow: 0 0 0 3px rgba(118,43,59,.09);
+}
+
+#content textarea,
+#life-hub textarea {
+  line-height: 1.6;
+}
+
+::placeholder {
+  color: #aa978c;
+}
+
+/* Checkboxes */
+#content input[type="checkbox"],
+#life-hub input[type="checkbox"] {
+  accent-color: var(--lux-cherry);
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Progress bars */
+#content progress,
+#life-hub progress {
+  width: 100%;
+  height: 10px;
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #eee5dd;
+}
+
+progress::-webkit-progress-bar {
+  background: #eee5dd;
+  border-radius: 20px;
+}
+
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg,#a65a67,#762b3b);
+  border-radius: 20px;
+}
+
+progress::-moz-progress-bar {
+  background: #762b3b;
+  border-radius: 20px;
+}
+
+/* Tables and calendar */
+#content table,
+#life-hub table {
+  border-collapse: separate;
+  border-spacing: 5px;
+  width: 100%;
+}
+
+#content th,
+#content td,
+#life-hub th,
+#life-hub td {
+  padding: 12px;
+  text-align: center;
+  border-radius: 10px;
+}
+
+#content th,
+#life-hub th {
+  color: var(--lux-muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#content td,
+#life-hub td {
+  background: rgba(239,230,219,.35);
+}
+
+#content td:hover,
+#life-hub td:hover {
+  background: var(--lux-blush);
+}
+
+/* Small labels */
+#content small,
+#life-hub small {
+  color: var(--lux-muted);
+  line-height: 1.5;
+}
+
+/* Planner lists */
+#content li,
+#life-hub li {
+  line-height: 1.7;
+}
+
+/* Soft decorative selection */
+::selection {
+  background: #ead1d5;
+  color: var(--lux-cherry);
+}
+
+/* Elegant scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--lux-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbb7aa;
+  border-radius: 20px;
+}
+
+/* Page entrance */
+@keyframes luxuryEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#content > * {
+  animation: luxuryEntrance .35s ease both;
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+
+  #content {
+    padding: 18px;
+  }
+
+  #content .card,
+  #life-hub .card,
+  #life-hub .panel {
+    padding: 16px;
+    border-radius: 17px;
+  }
+
+  #content table,
+  #life-hub table {
+    border-spacing: 2px;
+  }
+
+  #content th,
+  #content td,
+  #life-hub th,
+  #life-hub td {
+    padding: 6px 3px;
+    font-size: 11px;
+  }
+
+  #navigation button {
+    padding: 10px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #content *,
+  #life-hub * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+</style>
+
+<script>
+
+/* ======================================
+   EDITORIAL NAVIGATION & PERSONALIZATION
+   ====================================== */
+
+(function() {
+
+  const navigationIcons = {
+    "Home": "⌂",
+    "Weekly planner": "▦",
+    "Habits": "✓",
+    "Goals & money": "↗",
+    "School & work": "✎",
+    "Business": "◇",
+    "Zen den": "☾",
+    "Settings": "⚙"
+  };
+
+  function decorateNavigation() {
+
+    const nav = document.getElementById("navigation");
+
+    if (!nav) return;
+
+    nav.querySelectorAll("button").forEach(button => {
+
+      if (button.dataset.luxDecorated) return;
+
+      const original = button.textContent.trim();
+      const icon = navigationIcons[original];
+
+      if (!icon) return;
+
+      button.dataset.luxDecorated = "true";
+      button.textContent = "";
+
+      const symbol = document.createElement("span");
+      symbol.textContent = icon;
+      symbol.setAttribute("aria-hidden","true");
+
+      Object.assign(symbol.style,{
+        display:"inline-flex",
+        width:"28px",
+        justifyContent:"center",
+        fontSize:"19px",
+        marginRight:"9px",
+        verticalAlign:"middle"
+      });
+
+      const label = document.createElement("span");
+      label.textContent = original;
+
+      button.append(symbol,label);
+
+    });
+  }
+
+  decorateNavigation();
+
+  const nav = document.getElementById("navigation");
+
+  if (nav) {
+    const observer = new MutationObserver(decorateNavigation);
+
+    observer.observe(nav,{
+      childList:true,
+      subtree:true
+    });
+  }
+
+  /* Editorial browser title */
+  document.title = "MY LIFE. — A life well lived.";
+
+  /* Custom browser tab icon */
+  const icon = document.createElement("link");
+  icon.rel = "icon";
+
+  const iconSvg = `
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="64" height="64" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="15"
+            fill="#762b3b"/>
+      <text x="32" y="43"
+            text-anchor="middle"
+            font-family="Georgia"
+            font-size="36"
+            fill="#fff8ef">M</text>
+    </svg>`;
+
+  icon.href = "data:image/svg+xml," +
+              encodeURIComponent(iconSvg);
+
+  document.head.appendChild(icon);
+
+})();
+
+</script>
 </body>
 </html>
