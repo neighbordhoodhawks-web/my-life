@@ -2470,5 +2470,587 @@ function renderLifeSettings(){
   ));
 }
 </script>
+  <style id="life-big-upgrade">
+#life-hub {
+  background:var(--life-bg,#F4E9DD)!important;
+  color:var(--life-text,#482B27)!important;
+}
+
+#life-hub .life-card {
+  background:var(--life-card,#FCF8F3);
+  border:1px solid var(--life-border,#E4D2CE);
+  border-radius:22px;
+  padding:22px;
+  margin:16px 0;
+  box-shadow:0 6px 18px #482b270d;
+}
+
+#life-hub h2,
+#life-hub h3 {
+  font-family:Georgia,serif;
+}
+
+#life-hub button {
+  background:var(--life-accent,#672837);
+  color:white;
+  border:0;
+  border-radius:12px;
+  padding:11px 15px;
+  cursor:pointer;
+  transition:opacity .2s;
+}
+
+#life-hub button:hover {
+  opacity:.85;
+}
+
+#life-hub input,
+#life-hub select,
+#life-hub textarea {
+  background:var(--life-card,#FCF8F3);
+  color:var(--life-text,#482B27);
+  border:1px solid var(--life-border,#E4D2CE);
+  border-radius:12px;
+  padding:12px;
+}
+
+#life-hub .life-entry {
+  background:var(--life-soft,#F1DFDF);
+  border-radius:14px;
+  margin:10px 0;
+}
+
+#life-hub .life-progress {
+  background:var(--life-soft,#E4D2CE);
+  height:12px;
+  border-radius:20px;
+}
+
+#life-hub .life-progress div {
+  background:var(--life-accent,#843E4B);
+}
+
+.life-overview {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:12px;
+  margin:16px 0;
+}
+
+.life-stat {
+  background:var(--life-card,#FCF8F3);
+  border:1px solid var(--life-border,#E4D2CE);
+  border-radius:18px;
+  padding:18px;
+}
+
+.life-stat strong {
+  display:block;
+  font-family:Georgia,serif;
+  font-size:30px;
+  color:var(--life-accent,#672837);
+}
+
+.life-stat small {
+  opacity:.7;
+}
+
+.life-week-grid {
+  display:grid;
+  grid-template-columns:2fr repeat(7,minmax(34px,1fr));
+  gap:6px;
+  align-items:center;
+  overflow-wrap:anywhere;
+}
+
+.life-week-grid > * {
+  text-align:center;
+}
+
+.life-week-grid .life-habit-name {
+  text-align:left;
+  font-size:14px;
+}
+
+.life-week-grid button {
+  padding:8px 2px!important;
+  font-size:14px;
+}
+
+.life-week-grid .life-checked {
+  background:#829681!important;
+}
+
+.life-palette {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:14px 0;
+}
+
+.life-palette label {
+  flex:1;
+  min-width:100px;
+}
+
+.life-palette input {
+  width:100%;
+  height:48px;
+  padding:3px!important;
+}
+
+.life-note {
+  font-family:Georgia,serif;
+  font-style:italic;
+  font-size:22px;
+  line-height:1.5;
+  text-align:center;
+  padding:24px;
+  background:var(--life-soft,#F1DFDF);
+  border-radius:18px;
+}
+
+#life-hub .life-school {
+  border-left:5px solid #843e4b;
+}
+
+#life-hub .life-work {
+  border-left:5px solid #B98086;
+}
+
+#life-hub .life-personal {
+  border-left:5px solid #9b896e;
+}
+
+#life-hub .life-health {
+  border-left:5px solid #829681;
+}
+
+#life-hub .life-business {
+  border-left:5px solid #a48aaf;
+}
+
+@media(max-width:600px){
+  #life-hub {
+    inset:2%;
+    padding:15px;
+  }
+
+  .life-week-grid {
+    grid-template-columns:minmax(70px,1fr)
+      repeat(7,minmax(25px,1fr));
+    gap:4px;
+  }
+}
+</style>
+
+<script id="life-big-upgrade-script">
+(function(){
+
+  function applyPalette(){
+    const colors=lifeRead("customPalette",{});
+
+    const defaults={
+      accent:"#672837",
+      bg:"#F4E9DD",
+      card:"#FCF8F3",
+      text:"#482B27",
+      border:"#E4D2CE",
+      soft:"#F1DFDF"
+    };
+
+    const hub=document.getElementById("life-hub");
+
+    Object.keys(defaults).forEach(key=>{
+      hub.style.setProperty(
+        "--life-"+key,
+        colors[key]||defaults[key]
+      );
+    });
+  }
+
+  function stat(parent,value,label){
+    const box=lifeEl("div");
+    box.className="life-stat";
+
+    box.append(
+      lifeEl("strong",String(value)),
+      lifeEl("small",label)
+    );
+
+    parent.append(box);
+  }
+
+  function overview(title,stats){
+    const card=lifeCard(title);
+    const grid=lifeEl("div");
+    grid.className="life-overview";
+
+    stats.forEach(item=>{
+      stat(grid,item[0],item[1]);
+    });
+
+    card.append(grid);
+    return card;
+  }
+
+  function getWeek(){
+    const date=new Date();
+    date.setHours(12,0,0,0);
+    date.setDate(date.getDate()-date.getDay());
+
+    return Array.from({length:7},(_,i)=>{
+      const d=new Date(date);
+      d.setDate(d.getDate()+i);
+      return d;
+    });
+  }
+
+  function weeklyHabits(){
+    const habits=lifeRead("habits",[]);
+    const history=lifeRead("habitHistory",{});
+    const dates=getWeek();
+
+    const card=lifeCard("Your week in habits ♡");
+
+    const grid=lifeEl("div");
+    grid.className="life-week-grid";
+
+    grid.append(lifeEl("span","Habit"));
+
+    dates.forEach(date=>{
+      grid.append(
+        lifeEl("small",
+          date.toLocaleDateString("en-US",{
+            weekday:"short"
+          }).slice(0,2)
+        )
+      );
+    });
+
+    let completed=0;
+
+    habits.forEach(habit=>{
+      const label=lifeEl("span",habit.name);
+      label.className="life-habit-name";
+      grid.append(label);
+
+      dates.forEach(date=>{
+        const key=weekDateKey(date);
+        const checked=!!history[key]?.[habit.id];
+
+        if(checked) completed++;
+
+        const button=lifeButton(
+          checked?"✓":"·",
+          ()=>{
+            if(!history[key]) history[key]={};
+
+            history[key][habit.id]=!checked;
+
+            lifeWrite("habitHistory",history);
+            openLifeSection("habits");
+          }
+        );
+
+        button.setAttribute(
+          "aria-label",
+          habit.name+" "+key
+        );
+
+        if(checked){
+          button.classList.add("life-checked");
+        }
+
+        grid.append(button);
+      });
+    });
+
+    if(!habits.length){
+      card.append(lifeEl("p",
+        "Add your first habit below. ♡"
+      ));
+    } else {
+      card.append(grid);
+    }
+
+    const total=habits.length*7;
+
+    const percentage=total
+      ? Math.round(completed/total*100)
+      : 0;
+
+    card.append(
+      lifeEl("p",percentage+"% of weekly check-ins")
+    );
+
+    const progress=lifeEl("div");
+    progress.className="life-progress";
+
+    const fill=lifeEl("div");
+    fill.style.width=percentage+"%";
+    progress.append(fill);
+    card.append(progress);
+  }
+
+  function savingsGoals(){
+    const card=lifeCard("My savings goals ♡");
+    const goals=lifeRead("extraGoals",[]);
+
+    const name=lifeField("text","Goal name");
+    const target=lifeField("number","Target amount");
+    const current=lifeField("number","Already saved");
+
+    name.required=true;
+    target.required=true;
+    target.min="0.01";
+    target.step=".01";
+    current.min="0";
+    current.step=".01";
+
+    lifeForm(card,[name,target,current],()=>{
+      if(!name.value.trim()||Number(target.value)<=0){
+        return;
+      }
+
+      goals.push({
+        name:name.value.trim(),
+        target:Number(target.value),
+        current:Number(current.value)||0
+      });
+
+      lifeWrite("extraGoals",goals);
+      openLifeSection("money");
+    });
+
+    goals.forEach((goal,index)=>{
+      const box=lifeEl("div");
+      box.className="life-stat";
+      box.style.marginTop="14px";
+
+      const percentage=Math.min(
+        100,
+        Math.round(goal.current/goal.target*100)
+      );
+
+      box.append(
+        lifeEl("h3",goal.name),
+        lifeEl("strong","$"+goal.current.toFixed(2)),
+        lifeEl("p",
+          "Goal: $"+goal.target.toFixed(2)+
+          " · "+percentage+"%"
+        )
+      );
+
+      const progress=lifeEl("div");
+      progress.className="life-progress";
+
+      const fill=lifeEl("div");
+      fill.style.width=percentage+"%";
+      progress.append(fill);
+      box.append(progress);
+
+      box.append(lifeButton("Update savings",()=>{
+        const amount=prompt(
+          "Enter your new total saved",
+          goal.current
+        );
+
+        if(amount===null||amount.trim()==="") return;
+
+        const value=Number(amount);
+
+        if(Number.isFinite(value)&&value>=0){
+          goals[index].current=value;
+          lifeWrite("extraGoals",goals);
+          openLifeSection("money");
+        }
+      }));
+
+      box.append(lifeButton("Delete",()=>{
+        if(!confirm("Delete this savings goal?")) return;
+
+        goals.splice(index,1);
+        lifeWrite("extraGoals",goals);
+        openLifeSection("money");
+      }));
+
+      card.append(box);
+    });
+  }
+
+  function taskOverview(key,title){
+    const tasks=lifeRead(key,[]);
+
+    const done=tasks.filter(task=>task.done).length;
+
+    const percent=tasks.length
+      ? Math.round(done/tasks.length*100)
+      : 0;
+
+    overview(title,[
+      [tasks.length,"Total tasks"],
+      [done,"Completed"],
+      [tasks.length-done,"Remaining"],
+      [percent+"%","Progress"]
+    ]);
+  }
+
+  function zenExtra(){
+    const card=lifeCard("A little reminder ♡");
+
+    const affirmations=[
+      "Little by little becomes a lot.",
+      "Rest is part of progress.",
+      "You are allowed to take your time.",
+      "A new day is a fresh start.",
+      "Small steps still count.",
+      "Make room for what matters."
+    ];
+
+    const quote=lifeEl(
+      "div",
+      affirmations[Math.floor(
+        Math.random()*affirmations.length
+      )]
+    );
+
+    quote.className="life-note";
+    card.append(quote);
+
+    const entries=lifeRead("journal",[]);
+
+    overview("Your little moments",[
+      [entries.length,"Journal entries"]
+    ]);
+  }
+
+  function settingsExtra(){
+    const card=lifeCard("Create your own palette ♡");
+
+    const fields=[
+      ["accent","Cherry"],
+      ["bg","Cream background"],
+      ["card","Card color"],
+      ["text","Espresso text"],
+      ["border","Dusty border"],
+      ["soft","Soft pink"]
+    ];
+
+    const defaults={
+      accent:"#672837",
+      bg:"#F4E9DD",
+      card:"#FCF8F3",
+      text:"#482B27",
+      border:"#E4D2CE",
+      soft:"#F1DFDF"
+    };
+
+    const saved=lifeRead("customPalette",{});
+    const inputs={};
+
+    const palette=lifeEl("div");
+    palette.className="life-palette";
+
+    fields.forEach(([key,label])=>{
+      const wrapper=lifeEl("label");
+
+      wrapper.append(lifeEl("small",label));
+
+      const input=lifeField(
+        "color",label,saved[key]||defaults[key]
+      );
+
+      inputs[key]=input;
+      wrapper.append(input);
+      palette.append(wrapper);
+    });
+
+    card.append(palette);
+
+    card.append(lifeButton("Save my palette",()=>{
+      const colors={};
+
+      fields.forEach(([key])=>{
+        colors[key]=inputs[key].value;
+      });
+
+      lifeWrite("customPalette",colors);
+      applyPalette();
+
+      document.getElementById("life-status")
+        .textContent="Your palette is saved ♡";
+    }));
+
+    card.append(lifeButton("Reset colors",()=>{
+      if(!confirm("Reset your custom palette?")) return;
+
+      lifeWrite("customPalette",{});
+      applyPalette();
+      openLifeSection("settings");
+    }));
+  }
+
+  function weekExtra(){
+    const card=lifeCard("Your color-coded categories ♡");
+
+    [
+      ["School","#843E4B"],
+      ["Work","#B98086"],
+      ["Personal","#9B896E"],
+      ["Health","#829681"],
+      ["Business","#A48AAF"]
+    ].forEach(([name,color])=>{
+      const label=lifeEl("span",name);
+
+      label.style.display="inline-block";
+      label.style.background=color;
+      label.style.color="white";
+      label.style.padding="8px 12px";
+      label.style.borderRadius="20px";
+      label.style.margin="5px";
+
+      card.append(label);
+    });
+
+    card.append(lifeEl("p",
+      "Add timed events inside each day of your weekly planner."
+    ));
+  }
+
+  const previousOpenLifeSection=openLifeSection;
+
+  openLifeSection=function(section){
+    applyPalette();
+
+    previousOpenLifeSection(section);
+
+    if(section==="week") weekExtra();
+    if(section==="habits") weeklyHabits();
+    if(section==="money") savingsGoals();
+
+    if(section==="school"){
+      taskOverview("schoolTasks","School & work overview");
+    }
+
+    if(section==="business"){
+      taskOverview("businessTasks","Bedazzle Bar overview");
+    }
+
+    if(section==="zen") zenExtra();
+    if(section==="settings") settingsExtra();
+  };
+
+  const previousOpenLifeHub=openLifeHub;
+
+  openLifeHub=function(){
+    applyPalette();
+    previousOpenLifeHub();
+  };
+
+  applyPalette();
+
+})();
+</script>
 </body>
 </html>
