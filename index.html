@@ -448,8 +448,14 @@ html += `
 
   loadNotes();
   if (page === "Home") {
+try {
+  if (!calendarDate) {
+    calendarDate = new Date();
+  }
   setupDashboard();
-}
+} catch (error) {
+  console.error("Dashboard:", error);
+}}
 
   if (page === "Habits") {
     renderHabits();
