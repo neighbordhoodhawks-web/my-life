@@ -464,8 +464,7 @@ pages.forEach(page => {
 
   document.getElementById("navigation").appendChild(button);
 });
-let calendarDate = new Date();
-
+var calendarDate = calendarDate || new Date();
 function setupDashboard() {
   let now = new Date();
   let hour = now.getHours();
