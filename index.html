@@ -1343,5 +1343,254 @@ document.addEventListener("DOMContentLoaded", () => {
 document.getElementById("personal-button")
   .addEventListener("click", applyPersonalSettings);
 </script>
+  <style>
+#week-launch {
+  position:fixed;
+  bottom:180px;
+  right:24px;
+  background:#672837;
+  color:white;
+  border:0;
+  border-radius:25px;
+  padding:12px 20px;
+  cursor:pointer;
+  z-index:9997;
+}
+
+#weekly-popup {
+  display:none;
+  position:fixed;
+  inset:5%;
+  background:#FCF8F3;
+  color:#2B1B18;
+  padding:25px;
+  border-radius:24px;
+  overflow:auto;
+  z-index:10000;
+  box-shadow:0 0 0 100px #0006;
+  box-sizing:border-box;
+}
+
+.week-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.week-top button,
+.week-day button {
+  background:#672837;
+  color:white;
+  border:0;
+  padding:9px 14px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.week-day {
+  background:white;
+  padding:15px;
+  margin:10px 0;
+  border-radius:15px;
+  border:1px solid #eadbd5;
+}
+
+.week-day-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.week-task {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:8px 0;
+}
+
+.week-task span {
+  flex:1;
+}
+
+.week-task button {
+  background:transparent;
+  color:#672837;
+  font-size:18px;
+}
+</style>
+
+<button id="week-launch" onclick="openWeeklyPlanner()">
+  Weekly Planner ♡
+</button>
+
+<div id="weekly-popup">
+  <div class="week-top">
+    <h2>A week well lived. ♡</h2>
+    <button onclick="closeWeeklyPlanner()">✕ Close</button>
+  </div>
+
+  <div class="week-top">
+    <button onclick="moveWeek(-1)">‹</button>
+    <h3 id="week-range"></h3>
+    <button onclick="moveWeek(1)">›</button>
+  </div>
+
+  <div id="week-days"></div>
+</div>
+
+<script>
+let weekStart = getWeekMonday(new Date());
+
+function getWeekMonday(date) {
+  const d = new Date(date);
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate() - (d.getDay()+6)%7);
+  return d;
+}
+
+function weekDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function openWeeklyPlanner() {
+  document.getElementById("weekly-popup").style.display="block";
+  renderWeekPlanner();
+}
+
+function closeWeeklyPlanner() {
+  document.getElementById("weekly-popup").style.display="none";
+}
+
+function moveWeek(direction) {
+  weekStart.setDate(weekStart.getDate()+direction*7);
+  renderWeekPlanner();
+}
+
+function readWeekTasks(date) {
+  try {
+    return JSON.parse(
+      localStorage.getItem("weekTasks-"+date) || "[]"
+    );
+  } catch(e) {
+    return [];
+  }
+}
+
+function saveWeekTasks(date,tasks) {
+  localStorage.setItem(
+    "weekTasks-"+date,
+    JSON.stringify(tasks)
+  );
+}
+
+function renderWeekPlanner() {
+  const container = document.getElementById("week-days");
+  container.innerHTML="";
+
+  const end = new Date(weekStart);
+  end.setDate(end.getDate()+6);
+
+  const format = {
+    month:"short",
+    day:"numeric"
+  };
+
+  document.getElementById("week-range").textContent =
+    weekStart.toLocaleDateString("en-US",format)
+    + " – " +
+    end.toLocaleDateString("en-US",format);
+
+  for(let i=0;i<7;i++){
+    const date = new Date(weekStart);
+    date.setDate(date.getDate()+i);
+
+    const key = weekDateKey(date);
+
+    const card = document.createElement("div");
+    card.className="week-day";
+
+    const header = document.createElement("div");
+    header.className="week-day-header";
+
+    const title = document.createElement("h3");
+    title.textContent=date.toLocaleDateString(
+      "en-US",
+      {weekday:"long",month:"short",day:"numeric"}
+    );
+
+    const add = document.createElement("button");
+    add.textContent="+";
+    add.onclick=()=>addWeekTask(key);
+
+    header.append(title,add);
+    card.append(header);
+
+    const tasks=readWeekTasks(key);
+
+    if(tasks.length===0){
+      const empty=document.createElement("small");
+      empty.textContent="No plans yet. Make it yours.";
+      card.append(empty);
+    }
+
+    tasks.forEach((task,index)=>{
+      const row=document.createElement("div");
+      row.className="week-task";
+
+      const check=document.createElement("input");
+      check.type="checkbox";
+      check.checked=task.done;
+
+      const label=document.createElement("span");
+      label.textContent=task.name;
+
+      if(task.done){
+        label.style.textDecoration="line-through";
+        label.style.opacity=".5";
+      }
+
+      check.onchange=()=>{
+        tasks[index].done=check.checked;
+        saveWeekTasks(key,tasks);
+        renderWeekPlanner();
+      };
+
+      const remove=document.createElement("button");
+      remove.textContent="×";
+      remove.onclick=()=>{
+        tasks.splice(index,1);
+        saveWeekTasks(key,tasks);
+        renderWeekPlanner();
+      };
+
+      row.append(check,label,remove);
+      card.append(row);
+    });
+
+    container.append(card);
+  }
+}
+
+function addWeekTask(date){
+  const name=prompt("What are your plans?");
+
+  if(!name || !name.trim()) return;
+
+  const tasks=readWeekTasks(date);
+
+  tasks.push({
+    name:name.trim(),
+    done:false
+  });
+
+  saveWeekTasks(date,tasks);
+  renderWeekPlanner();
+}
+</script>
 </body>
 </html>
