@@ -1191,5 +1191,157 @@ document.addEventListener("DOMContentLoaded", () => {
   applyHomeLayout();
 });
 </script>
+  <style>
+#personal-button {
+  position:fixed;
+  bottom:125px;
+  right:24px;
+  z-index:9997;
+  background:#B98086;
+  color:white;
+  border:none;
+  border-radius:25px;
+  padding:12px 20px;
+  cursor:pointer;
+  font-family:inherit;
+}
+
+#personal-panel {
+  display:none;
+  position:fixed;
+  bottom:175px;
+  right:24px;
+  width:min(310px,85vw);
+  padding:22px;
+  border-radius:22px;
+  background:#FCF8F3;
+  color:#2B1B18;
+  box-shadow:0 8px 30px #0003;
+  z-index:9999;
+}
+
+#personal-panel label {
+  display:block;
+  font-size:13px;
+  margin:12px 0 5px;
+}
+
+#personal-panel input {
+  width:100%;
+  box-sizing:border-box;
+}
+
+#personal-panel button {
+  width:100%;
+  margin-top:15px;
+  background:#672837;
+  color:white;
+  border:none;
+  border-radius:12px;
+  padding:12px;
+  cursor:pointer;
+}
+</style>
+
+<button id="personal-button" onclick="togglePersonalPanel()">
+  Personalize ♡
+</button>
+
+<div id="personal-panel">
+  <h3>Make it personal. ♡</h3>
+
+  <label for="personal-name">Your display name</label>
+  <input id="personal-name"
+    placeholder="Example: Sunshine">
+
+  <label for="personal-greeting">Custom greeting (optional)</label>
+  <input id="personal-greeting"
+    placeholder="Leave blank for automatic greeting">
+
+  <label for="personal-message">Your daily message</label>
+  <input id="personal-message"
+    placeholder="Something that inspires you">
+
+  <button onclick="savePersonalSettings()">
+    Save changes ♡
+  </button>
+</div>
+
+<script>
+function togglePersonalPanel() {
+  const panel = document.getElementById("personal-panel");
+
+  panel.style.display =
+    panel.style.display === "block" ? "none" : "block";
+}
+
+function applyPersonalSettings() {
+  const name = localStorage.getItem("myLifeDisplayName") || "";
+  const custom = localStorage.getItem("myLifeGreeting") || "";
+  const message = localStorage.getItem("myLifeMessage") || "";
+
+  const heading = document.getElementById("homeGreeting");
+  const hero = document.querySelector(".hero");
+
+  if (!heading || !hero) return;
+
+  const hour = new Date().getHours();
+
+  const automatic = hour < 12
+    ? "Good morning"
+    : hour < 18
+    ? "Good afternoon"
+    : "Good evening";
+
+  heading.textContent =
+    (custom || automatic) +
+    (name ? ", " + name : "") + ". ♡";
+
+  const paragraph = hero.querySelector("p");
+
+  if (paragraph && message) {
+    paragraph.textContent = message;
+  }
+}
+
+function savePersonalSettings() {
+  localStorage.setItem(
+    "myLifeDisplayName",
+    document.getElementById("personal-name").value.trim()
+  );
+
+  localStorage.setItem(
+    "myLifeGreeting",
+    document.getElementById("personal-greeting").value.trim()
+  );
+
+  localStorage.setItem(
+    "myLifeMessage",
+    document.getElementById("personal-message").value.trim()
+  );
+
+  applyPersonalSettings();
+  togglePersonalPanel();
+}
+
+function loadPersonalInputs() {
+  document.getElementById("personal-name").value =
+    localStorage.getItem("myLifeDisplayName") || "";
+
+  document.getElementById("personal-greeting").value =
+    localStorage.getItem("myLifeGreeting") || "";
+
+  document.getElementById("personal-message").value =
+    localStorage.getItem("myLifeMessage") || "";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadPersonalInputs();
+  applyPersonalSettings();
+});
+
+document.getElementById("personal-button")
+  .addEventListener("click", applyPersonalSettings);
+</script>
 </body>
 </html>
