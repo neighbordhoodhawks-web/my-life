@@ -335,6 +335,176 @@ html += `
   margin-top:12px;
   display:none;
 }
+/* MY LIFE — aesthetic upgrade */
+:root {
+  --espresso: #2B1B18;
+  --cherry: #672837;
+  --rose: #B98086;
+  --cream: #F4E9DD;
+  --vanilla: #FCF8F3;
+}
+
+body {
+  background: var(--cream);
+  color: var(--espresso);
+  font-family: Georgia, serif;
+}
+
+.sidebar {
+  background: var(--espresso);
+  color: var(--cream);
+  border-right: 1px solid var(--rose);
+}
+
+.logo {
+  font-size: 38px;
+  font-style: italic;
+  letter-spacing: -2px;
+}
+
+.subtitle {
+  color: #d7a9aa;
+  letter-spacing: 2.5px;
+  font-size: 9px;
+}
+
+nav button {
+  border-radius: 10px;
+  padding: 13px 12px;
+  transition: background .2s;
+}
+
+nav button:hover {
+  background: var(--cherry);
+  color: var(--vanilla);
+}
+
+main {
+  max-width: 1300px;
+  padding: 48px;
+}
+
+h1, h2, h3 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -.7px;
+}
+
+.card {
+  background: var(--vanilla);
+  border: 1px solid #eadbd5;
+  border-radius: 22px;
+  box-shadow: 0 5px 18px #2b1b1808;
+  padding: 26px;
+}
+
+.card:hover {
+  box-shadow: 0 8px 24px #2b1b1812;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 18px;
+}
+
+.hero {
+  background: linear-gradient(
+    135deg,#2B1B18,#672837
+  );
+  color: var(--vanilla);
+  border-radius: 24px;
+  padding: 38px;
+}
+
+.hero h1 {
+  font-size: clamp(36px,5vw,58px);
+  font-style: italic;
+  line-height: 1.05;
+}
+
+.hero small {
+  color: #e5bfc1;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.quote-card {
+  background: var(--cherry);
+  color: var(--vanilla);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.quote-card h2 {
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.action {
+  background: var(--cherry);
+  color: white;
+  border-radius: 12px;
+  transition: transform .2s;
+}
+
+.action:hover {
+  background: #843e4b;
+  transform: translateY(-2px);
+}
+
+input, textarea {
+  background: #fffdfb;
+  border: 1px solid #e4d2ce;
+  border-radius: 12px;
+  color: var(--espresso);
+  padding: 14px;
+}
+
+input:focus, textarea:focus {
+  outline: 1px solid var(--rose);
+}
+
+.calendar-grid {
+  gap: 8px;
+  font-size: 14px;
+}
+
+.calendar-grid span {
+  padding: 10px 0;
+}
+
+.today {
+  background: var(--cherry);
+  color: white;
+}
+
+.photo-preview {
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+@media(max-width:750px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+
+  main {
+    padding: 20px;
+    margin-left: 0;
+  }
+
+  .hero {
+    padding: 26px;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+  }
+}
 </style>
 
 <div class="hero">
