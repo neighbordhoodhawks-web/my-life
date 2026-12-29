@@ -1867,8 +1867,68 @@ function lifeList(card,items,onEdit,onDelete,onCheck) {
 }
 
 function openLifeHub() {
-  document.getElementById("life-hub").style.display="block";
-  openLifeSection(lifeSection);
+  document.getElementById("life-hub").style.display = "block";
+
+  document.getElementById("life-title").textContent =
+    "Make it yours. ♡";
+
+  document.getElementById("life-status").textContent =
+    "Choose a section to customize.";
+
+  const content = document.getElementById("life-content");
+  content.innerHTML = "";
+
+  const menu = lifeEl("div");
+
+  menu.style.display = "grid";
+  menu.style.gridTemplateColumns =
+    "repeat(2, minmax(0, 1fr))";
+  menu.style.gap = "14px";
+  menu.style.marginTop = "24px";
+
+  const sections = [
+    ["📅", "Weekly Planner", "week"],
+    ["♡", "Habits", "habits"],
+    ["$", "Goals & Money", "money"],
+    ["✎", "School & Work", "school"],
+    ["✧", "Business", "business"],
+    ["☁", "Zen Den", "zen"],
+    ["⚙", "Settings", "settings"]
+  ];
+
+  sections.forEach(([icon, label, section]) => {
+    const button = lifeEl("button");
+
+    button.style.background = "#FCF8F3";
+    button.style.color = "#672837";
+    button.style.border = "1px solid #e4d2ce";
+    button.style.borderRadius = "18px";
+    button.style.padding = "24px 16px";
+    button.style.minHeight = "110px";
+    button.style.textAlign = "left";
+    button.style.fontFamily = "Georgia, serif";
+    button.style.cursor = "pointer";
+
+    const symbol = lifeEl("div", icon);
+    symbol.style.fontSize = "24px";
+    symbol.style.marginBottom = "10px";
+
+    const name = lifeEl("strong", label);
+    name.style.fontSize = "17px";
+
+    const description = lifeEl("div", "Open section →");
+    description.style.fontSize = "12px";
+    description.style.marginTop = "8px";
+    description.style.opacity = ".7";
+
+    button.append(symbol, name, description);
+
+    button.onclick = () => openLifeSection(section);
+
+    menu.append(button);
+  });
+
+  content.append(menu);
 }
 
 function closeLifeHub() {
