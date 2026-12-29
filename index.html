@@ -447,6 +447,9 @@ html += `
   document.getElementById("content").innerHTML = html;
 
   loadNotes();
+  if (page === "Home") {
+  setupDashboard();
+}
 
   if (page === "Habits") {
     renderHabits();
