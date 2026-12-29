@@ -3051,10 +3051,96 @@ function renderLifeSettings(){
   applyPalette();
 
 })();
-</script>
-  <!-- MY LIFE — CONNECT EVERYTHING -->
-
 <script>
+(function() {
+
+  const originalShowPage = showPage;
+
+  const sectionMap = {
+    "Weekly planner": "week",
+    "Habits": "habits",
+    "Goals & money": "money",
+    "School & work": "school",
+    "Business": "business",
+    "Zen den": "zen",
+    "Settings": "settings"
+  };
+
+  // Read saved page BEFORE opening Home
+  const lastPage =
+    localStorage.getItem("myLifeCurrentPage")
+    || "Home";
+
+  function updateNavigation(page) {
+
+    document.querySelectorAll(
+      "#navigation button"
+    ).forEach(button => {
+
+      const label =
+        button.lastElementChild?.textContent.trim()
+        || button.textContent.trim();
+
+      const active = label === page;
+
+      button.classList.toggle("active", active);
+
+      button.style.background =
+        active ? "#762b3b" : "";
+
+      button.style.color =
+        active ? "#fff8ef" : "";
+
+      if(active){
+        button.setAttribute("aria-current","page");
+      } else {
+        button.removeAttribute("aria-current");
+      }
+
+    });
+  }
+
+  showPage = function(page) {
+
+    if(page === "Home"){
+
+      closeLifeHub();
+      originalShowPage("Home");
+
+    } else if(sectionMap[page]){
+
+      openLifeHub();
+      openLifeSection(sectionMap[page]);
+
+    } else {
+
+      originalShowPage(page);
+
+    }
+
+    updateNavigation(page);
+
+    localStorage.setItem(
+      "myLifeCurrentPage",
+      page
+    );
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  };
+
+  // Restore the user's previous page
+  if(lastPage === "Home" || sectionMap[lastPage]){
+    showPage(lastPage);
+  } else {
+    showPage("Home");
+  }
+
+})();
+</script>
 (function() {
   const originalShowPage = showPage;
 
