@@ -3052,5 +3052,138 @@ function renderLifeSettings(){
 
 })();
 </script>
+  <!-- MY LIFE — CONNECT EVERYTHING -->
+
+<script>
+(function() {
+  const originalShowPage = showPage;
+
+  const sectionMap = {
+    "Weekly planner": "week",
+    "Habits": "habits",
+    "Goals & money": "money",
+    "School & work": "school",
+    "Business": "business",
+    "Zen den": "zen",
+    "Settings": "settings"
+  };
+
+  showPage = function(page) {
+    // Keep the original home dashboard
+    if (page === "Home") {
+      closeLifeHub();
+      originalShowPage("Home");
+    }
+
+    // Open the upgraded sections
+    else if (sectionMap[page]) {
+      openLifeHub();
+      openLifeSection(sectionMap[page]);
+    }
+
+    // Highlight the selected sidebar page
+    document.querySelectorAll(
+      "#navigation button"
+    ).forEach(button => {
+      const active = button.textContent === page;
+
+      button.style.background =
+        active ? "#843e4b" : "";
+
+      button.style.color =
+        active ? "#fff7ef" : "";
+    });
+
+    localStorage.setItem(
+      "myLifeCurrentPage",
+      page
+    );
+  };
+
+  // Open Home automatically when loading
+  showPage("Home");
+
+  // Restore the last opened page
+  const lastPage = localStorage.getItem(
+    "myLifeCurrentPage"
+  );
+
+  if (lastPage && sectionMap[lastPage]) {
+    showPage(lastPage);
+  }
+
+})();
+</script>
+
+<style>
+/* Hide the extra floating tools button */
+#life-tools-button,
+#my-life-tools-button,
+#life-hub-button {
+  display: none !important;
+}
+
+/* Make sidebar navigation prettier */
+#navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+#navigation button {
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #f4e9dd;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  transition: all .25s ease;
+}
+
+#navigation button:hover {
+  background: #843e4b;
+  transform: translateX(4px);
+}
+
+/* Soft opening animation */
+#life-hub {
+  animation: lifeFadeIn .35s ease;
+}
+
+@keyframes lifeFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Nicer scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b98086;
+  border-radius: 20px;
+}
+
+::selection {
+  background: #e6bdc1;
+  color: #482b27;
+}
+</style>
 </body>
 </html>
