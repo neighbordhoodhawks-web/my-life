@@ -972,5 +972,224 @@ showPage("Home");
     chooseMyTheme(savedMyTheme);
   }
 </script>
+  <style>
+#layout-button {
+  position:fixed;
+  bottom:75px;
+  right:24px;
+  z-index:9998;
+  background:#672837;
+  color:white;
+  border:0;
+  border-radius:25px;
+  padding:12px 20px;
+  cursor:pointer;
+  font-family:inherit;
+}
+
+#layout-panel {
+  display:none;
+  position:fixed;
+  bottom:125px;
+  right:24px;
+  width:min(300px,85vw);
+  max-height:65vh;
+  overflow:auto;
+  background:#FCF8F3;
+  color:#2B1B18;
+  padding:22px;
+  border-radius:20px;
+  box-shadow:0 8px 30px #0003;
+  z-index:9999;
+}
+
+.layout-item {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 0;
+  border-bottom:1px solid #eadbd5;
+}
+
+.layout-item span {
+  flex:1;
+}
+
+.layout-item button {
+  cursor:pointer;
+  border:1px solid #d9b8b8;
+  border-radius:8px;
+  padding:6px;
+  background:#f4e9dd;
+  color:#672837;
+}
+
+#layout-panel .layout-done {
+  width:100%;
+  margin-top:15px;
+  background:#672837;
+  color:white;
+  border:0;
+  border-radius:10px;
+  padding:12px;
+  cursor:pointer;
+}
+</style>
+
+<button id="layout-button" onclick="toggleLayoutEditor()">
+  Layout ♡
+</button>
+
+<div id="layout-panel">
+  <h3>Customize home ♡</h3>
+  <p>Use the arrows to rearrange your widgets.</p>
+  <div id="layout-options"></div>
+  <button class="layout-done" onclick="toggleLayoutEditor()">
+    Done
+  </button>
+</div>
+
+<script>
+const widgetLabels = [
+  "Monthly calendar",
+  "Today's priorities",
+  "Little reminder",
+  "Habit progress",
+  "Brain dump",
+  "Little moments"
+];
+
+function getLayoutWidgets() {
+  const grid = document.querySelector(".home-grid");
+  return grid ? Array.from(grid.children) : [];
+}
+
+function saveHomeLayout() {
+  const widgets = getLayoutWidgets();
+
+  localStorage.setItem(
+    "myLifeWidgetOrder",
+    JSON.stringify(widgets.map(w => w.dataset.widgetId))
+  );
+
+  localStorage.setItem(
+    "myLifeHiddenWidgets",
+    JSON.stringify(
+      widgets
+        .filter(w => w.dataset.hidden === "yes")
+        .map(w => w.dataset.widgetId)
+    )
+  );
+}
+
+function applyHomeLayout() {
+  const grid = document.querySelector(".home-grid");
+  if (!grid) return;
+
+  const widgets = Array.from(grid.children);
+
+  widgets.forEach((widget, index) => {
+    if (!widget.dataset.widgetId) {
+      widget.dataset.widgetId = String(index);
+    }
+  });
+
+  const order = JSON.parse(
+    localStorage.getItem("myLifeWidgetOrder") || "[]"
+  );
+
+  const hidden = JSON.parse(
+    localStorage.getItem("myLifeHiddenWidgets") || "[]"
+  );
+
+  order.forEach(id => {
+    const widget = widgets.find(w => w.dataset.widgetId === id);
+    if (widget) grid.appendChild(widget);
+  });
+
+  widgets.forEach(widget => {
+    const isHidden = hidden.includes(widget.dataset.widgetId);
+    widget.dataset.hidden = isHidden ? "yes" : "no";
+    widget.style.display = isHidden ? "none" : "";
+  });
+}
+
+function renderLayoutOptions() {
+  const container = document.getElementById("layout-options");
+  container.innerHTML = "";
+
+  const widgets = getLayoutWidgets();
+
+  widgets.forEach((widget, index) => {
+    const row = document.createElement("div");
+    row.className = "layout-item";
+
+    const name = document.createElement("span");
+    name.textContent =
+      widgetLabels[Number(widget.dataset.widgetId)] ||
+      "Widget";
+
+    const up = document.createElement("button");
+    up.textContent = "↑";
+    up.disabled = index === 0;
+    up.onclick = () => {
+      if (index > 0) {
+        widget.parentElement.insertBefore(
+          widget,
+          widgets[index - 1]
+        );
+        saveHomeLayout();
+        renderLayoutOptions();
+      }
+    };
+
+    const down = document.createElement("button");
+    down.textContent = "↓";
+    down.disabled = index === widgets.length - 1;
+    down.onclick = () => {
+      if (index < widgets.length - 1) {
+        widget.parentElement.insertBefore(
+          widgets[index + 1],
+          widget
+        );
+        saveHomeLayout();
+        renderLayoutOptions();
+      }
+    };
+
+    const visibility = document.createElement("button");
+    visibility.textContent =
+      widget.dataset.hidden === "yes" ? "Show" : "Hide";
+
+    visibility.onclick = () => {
+      const hide = widget.dataset.hidden !== "yes";
+      widget.dataset.hidden = hide ? "yes" : "no";
+      widget.style.display = hide ? "none" : "";
+      saveHomeLayout();
+      renderLayoutOptions();
+    };
+
+    row.append(name,up,down,visibility);
+    container.appendChild(row);
+  });
+}
+
+function toggleLayoutEditor() {
+  const panel = document.getElementById("layout-panel");
+
+  if (panel.style.display === "block") {
+    panel.style.display = "none";
+    return;
+  }
+
+  applyHomeLayout();
+  renderLayoutOptions();
+  panel.style.display = "block";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  applyHomeLayout();
+});
+</script>
 </body>
 </html>
