@@ -813,6 +813,164 @@ function saveHomePhoto(input) {
 }
 showPage("Home");
 </script>
+<style>
+  #my-theme-button {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    background: #482b27;
+    color: #fff7ed;
+    border: none;
+    border-radius: 30px;
+    padding: 13px 20px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 15px #0002;
+  }
 
+  #my-theme-panel {
+    display: none;
+    position: fixed;
+    bottom: 78px;
+    right: 24px;
+    z-index: 9999;
+    width: 245px;
+    padding: 22px;
+    background: #fffaf5;
+    color: #482b27;
+    border-radius: 22px;
+    box-shadow: 0 8px 30px #0003;
+  }
+
+  #my-theme-panel h3 {
+    margin: 0 0 5px;
+  }
+
+  #my-theme-panel p {
+    font-size: 13px;
+    margin-bottom: 15px;
+  }
+
+  .my-theme-option {
+    width: 100%;
+    padding: 12px;
+    margin: 5px 0;
+    border: 1px solid #0001;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+  }
+
+  body {
+    --custom-bg: #f3e7da;
+    --custom-text: #482b27;
+    --custom-accent: #8b2635;
+    --custom-card: #fff8ef;
+  }
+
+  body[data-my-theme="strawberry"] {
+    --custom-bg: #fff1f3;
+    --custom-text: #773d50;
+    --custom-accent: #b95577;
+    --custom-card: #fffafd;
+  }
+
+  body[data-my-theme="oldmoney"] {
+    --custom-bg: #f1ede3;
+    --custom-text: #213b30;
+    --custom-accent: #61543e;
+    --custom-card: #faf8f2;
+  }
+
+  body[data-my-theme="mocha"] {
+    --custom-bg: #eee3d7;
+    --custom-text: #73533e;
+    --custom-accent: #ad8b73;
+    --custom-card: #faf3eb;
+  }
+
+  body[data-my-theme] {
+    background: var(--custom-bg) !important;
+    color: var(--custom-text) !important;
+  }
+
+  body[data-my-theme] h1,
+  body[data-my-theme] h2,
+  body[data-my-theme] h3 {
+    color: var(--custom-text);
+  }
+
+  body[data-my-theme] button:not(.my-theme-option) {
+    background-color: var(--custom-accent);
+    color: white;
+  }
+
+  body[data-my-theme] .card,
+  body[data-my-theme] .widget {
+    background-color: var(--custom-card);
+    color: var(--custom-text);
+  }
+</style>
+
+<button id="my-theme-button" onclick="toggleMyThemes()">
+  Customize ♡
+</button>
+
+<div id="my-theme-panel">
+  <h3>Make it yours. ♡</h3>
+  <p>Choose your aesthetic.</p>
+
+  <button class="my-theme-option"
+    style="background:#f3e7da;color:#482b27"
+    onclick="chooseMyTheme('espresso')">
+    ♡ Espresso cherry
+  </button>
+
+  <button class="my-theme-option"
+    style="background:#f8d9e1;color:#a65070"
+    onclick="chooseMyTheme('strawberry')">
+    ♡ Strawberry cream
+  </button>
+
+  <button class="my-theme-option"
+    style="background:#f1ede3;color:#213b30"
+    onclick="chooseMyTheme('oldmoney')">
+    ♡ Old money
+  </button>
+
+  <button class="my-theme-option"
+    style="background:#eee3d7;color:#73533e"
+    onclick="chooseMyTheme('mocha')">
+    ♡ Cozy mocha
+  </button>
+</div>
+
+<script>
+  function toggleMyThemes() {
+    const panel = document.getElementById("my-theme-panel");
+
+    panel.style.display =
+      panel.style.display === "block"
+      ? "none"
+      : "block";
+  }
+
+  function chooseMyTheme(theme) {
+    document.body.setAttribute("data-my-theme", theme);
+
+    localStorage.setItem("myLifeTheme", theme);
+
+    document.getElementById("my-theme-panel")
+      .style.display = "none";
+  }
+
+  const savedMyTheme = localStorage.getItem("myLifeTheme");
+
+  if (savedMyTheme) {
+    chooseMyTheme(savedMyTheme);
+  }
+</script>
 </body>
 </html>
