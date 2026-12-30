@@ -3051,6 +3051,7 @@ function renderLifeSettings(){
   applyPalette();
 
 })();
+</script>
 <script>
 (function() {
 
@@ -3105,9 +3106,13 @@ function renderLifeSettings(){
     if(page === "Home"){
 
       closeLifeHub();
+      closeWeeklyPlanner();
       originalShowPage("Home");
+      applyHomeLayout();
+      applyPersonalSettings();
 
     } else if(sectionMap[page]){
+      closeWeeklyPlanner();
 
       openLifeHub();
       openLifeSection(sectionMap[page]);
@@ -3137,65 +3142,6 @@ function renderLifeSettings(){
     showPage(lastPage);
   } else {
     showPage("Home");
-  }
-
-})();
-</script>
-(function() {
-  const originalShowPage = showPage;
-
-  const sectionMap = {
-    "Weekly planner": "week",
-    "Habits": "habits",
-    "Goals & money": "money",
-    "School & work": "school",
-    "Business": "business",
-    "Zen den": "zen",
-    "Settings": "settings"
-  };
-
-  showPage = function(page) {
-    // Keep the original home dashboard
-    if (page === "Home") {
-      closeLifeHub();
-      originalShowPage("Home");
-    }
-
-    // Open the upgraded sections
-    else if (sectionMap[page]) {
-      openLifeHub();
-      openLifeSection(sectionMap[page]);
-    }
-
-    // Highlight the selected sidebar page
-    document.querySelectorAll(
-      "#navigation button"
-    ).forEach(button => {
-      const active = button.textContent === page;
-
-      button.style.background =
-        active ? "#843e4b" : "";
-
-      button.style.color =
-        active ? "#fff7ef" : "";
-    });
-
-    localStorage.setItem(
-      "myLifeCurrentPage",
-      page
-    );
-  };
-
-  // Open Home automatically when loading
-  showPage("Home");
-
-  // Restore the last opened page
-  const lastPage = localStorage.getItem(
-    "myLifeCurrentPage"
-  );
-
-  if (lastPage && sectionMap[lastPage]) {
-    showPage(lastPage);
   }
 
 })();
@@ -3340,7 +3286,7 @@ h3 {
   text-align: left;
   font-size: 14px;
   font-weight: 500;
-  color: var(--lux-espresso);
+  color: #fff1e8;
   background: transparent;
   transition: background .2s ease,
               transform .2s ease,
@@ -3348,7 +3294,8 @@ h3 {
 }
 
 #navigation button:hover {
-  background: rgba(118,43,59,.09);
+  background: #843e4b;
+  color: #fff8ef;
   transform: translateX(4px);
 }
 
